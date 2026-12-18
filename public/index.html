@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grade Tycoon</title>
 <meta name="description" content="Build your agency in 4 quarters. See a real Grade-style P&L — then run the real thing on grade.app.">
 <style>
@@ -26,7 +26,8 @@
   --soft:#E7F2FF;
   --pixel:#111D29;
 }
-*{box-sizing:border-box;}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+button, .pick, .sprite, .shareBtn{ touch-action:manipulation; }
 html{ height:100%; }
 body{
   margin:0; color:var(--navy);
@@ -147,7 +148,8 @@ button.ghost:hover{ border-color:var(--blue); }
   background:#F4F9FF; border-bottom:3px solid var(--border);
   padding:10px 16px; font-family:'Press Start 2P'; font-size:8px; flex-wrap:wrap; gap:8px;
 }
-#hud .stat{ color:var(--muted); }
+#hud .stat{ color:var(--muted); min-width:0; }
+#hud .lbl .short{ display:none; }
 #hud .stat b{ display:block; color:var(--navy); font-size:10px; margin-top:4px; }
 #hud .budget b{ color:var(--green-ink); }
 #hud .budget.neg b{ color:var(--red); }
@@ -400,7 +402,10 @@ button.ghost:hover{ border-color:var(--blue); }
   background:#fff; border:2px solid var(--border); padding:10px; margin-bottom:8px;
   box-shadow:0 3px 0 #E7F0FA;
 }
-.card .row1{ display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:6px; }
+.card .row1{ display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:6px; gap:8px; }
+.cardHelp{ font-size:11px; color:#7d93aa; margin-bottom:6px; line-height:1.45; }
+.cardSub{ font-size:9px; color:#7d93aa; }
+.refreshLbl{ font-size:10px; color:var(--blue); }
 .card .role-tag{ font-size:8px; font-family:'Press Start 2P'; padding:2px 6px; color:#000; }
 .tag-sales{ background:var(--green); } .tag-dev{ background:var(--lblue); } .tag-hr{ background:var(--yellow); }
 .card .val{ font-family:'Press Start 2P'; font-size:10px; color:var(--navy); }
@@ -417,7 +422,7 @@ button.ghost:hover{ border-color:var(--blue); }
 /* ---------- MODAL ---------- */
 #modal{
   display:none; position:absolute; inset:0; background:rgba(126, 186, 230, .45);
-  align-items:center; justify-content:center; padding:16px; z-index:30; overflow-y:auto;
+  align-items:center; justify-content:center; padding:16px; z-index:80; overflow-y:auto;
 }
 #modalBox{
   background:#fff; border:3px solid var(--blue); padding:24px; max-width:440px; width:100%;
@@ -505,12 +510,158 @@ button.ghost:hover{ border-color:var(--blue); }
 #modalBox.light button.big{ box-shadow:0 5px 0 #0233a8; }
 
 @media (max-width:720px){
-  #officeCol{ border-right:none; border-bottom:3px solid var(--border); min-width:0; }
-  #officeScene{ min-height:240px; max-width:100%; height:min(42vh, 360px); }
-  body.playing #main{ flex-wrap:wrap; overflow:auto; }
-  body.playing #officeCol{ flex:1 1 100%; max-height:48vh; }
-  body.playing #side{ flex:1 1 100%; min-width:0; max-width:none; }
-  body.playing #officeScene{ height:100%; max-height:40vh; }
+  body:not(.playing){
+    align-items:flex-start; justify-content:flex-start;
+    overflow-y:auto; padding:0;
+  }
+  #app{ border:none; box-shadow:none; min-height:100dvh; }
+  #start{
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  #start h1{ font-size:15px; }
+  #start p.sub{ font-size:13px; line-height:1.6; margin-bottom:16px; }
+  .company-picks{ flex-direction:column; align-items:stretch; gap:10px; }
+  .pick{ width:100%; padding:14px; }
+  .pick .desc{ font-size:13px; }
+  .startForm{ max-width:none; }
+  .startForm input{ font-size:16px; padding:12px; }
+  button.big{ width:100%; max-width:none; font-size:11px; padding:16px 18px; }
+  #startLeaderboard{ max-width:none; overflow-x:auto; }
+  #startLeaderboard .lbTable{ font-size:13px; }
+  #startLeaderboard .lbTable td, #startLeaderboard .lbTable th{ word-break:break-word; }
+
+  body.playing #hud{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr)) auto;
+    grid-template-areas:
+      "company company company company help"
+      "budget quarter timer revenue help";
+    align-items:center; column-gap:8px; row-gap:4px;
+    padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+    flex-wrap:nowrap;
+  }
+  .hud-company{ grid-area:company; }
+  .hud-budget{ grid-area:budget; }
+  .hud-quarter{ grid-area:quarter; }
+  .hud-timer{ grid-area:timer; }
+  .hud-rev{ grid-area:revenue; }
+  #helpBtn{ grid-area:help; width:40px; height:40px; align-self:center; }
+  #hud .lbl .full{ display:none; }
+  #hud .lbl .short{ display:inline; }
+  .hud-company .lbl{ display:none; }
+  #hud .stat b{
+    margin-top:3px; font-size:9px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .hud-company b{ margin-top:0; font-size:10px; }
+
+  #hintBar{
+    padding:7px 12px; font-size:13px; line-height:1.35;
+  }
+  body.playing #main{
+    flex-direction:column; flex-wrap:nowrap; overflow:hidden;
+  }
+  body.playing #officeCol{
+    flex:0 0 auto; max-height:none; min-width:0;
+    padding:6px 8px 0; border-right:none; border-bottom:none;
+  }
+  #officeTop{ margin-bottom:4px; gap:8px; }
+  #officeTierName{ font-size:8px; flex-shrink:0; }
+  #officeProgress{
+    font-size:11px; text-align:right;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  body.playing #officeSceneWrap{
+    flex:0 0 auto; width:100%;
+    height:min(34dvh, 260px); min-height:168px; max-height:260px;
+    align-items:stretch;
+  }
+  body.playing #officeScene{
+    height:100%; max-height:none; min-height:0; max-width:none;
+  }
+  #officeSceneWrap{ position:relative; }
+  #floorCircles{
+    position:absolute; left:6px; bottom:6px; z-index:6;
+    flex-direction:row; gap:4px; padding:0;
+  }
+  .floorCircle{ width:26px; height:26px; background:rgba(255,255,255,.92); }
+  #officeToolbar{ gap:6px; margin-top:6px; }
+  .toolBtn{ min-height:52px; padding:8px 2px 7px; }
+  .toolBtn .ic{ font-size:18px; }
+  .toolBtn .lb{ font-size:7px; }
+  .toolBtn .badge{ top:2px; right:2px; font-size:7px; }
+  #officeHint{ font-size:11px; margin:4px 0 6px; }
+  .sprite{ width:48px; height:58px; }
+
+  body.playing #side{
+    flex:1 1 auto; min-width:0; min-height:0; max-width:none;
+    overflow:hidden; border-top:2px solid var(--border);
+  }
+  #tabIntro{ font-size:13px; line-height:1.45; padding:8px 12px 0; }
+  body.playing #tabContent{
+    max-height:none; flex:1; min-height:0; overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:10px 12px calc(14px + env(safe-area-inset-bottom));
+    -webkit-overflow-scrolling:touch;
+  }
+  .card .row1{ font-size:15px; }
+  .cardHelp{ font-size:13px; }
+  .card .val{ font-size:11px; line-height:1.55; }
+  .cardSub{ font-size:12px; font-family:'Space Grotesk',sans-serif; }
+  .card button, button.card{ min-height:48px; font-size:10px; padding:12px 8px; }
+  .refreshLbl{ font-size:11px; }
+  .empty-note{ font-size:14px; }
+
+  #modal{
+    padding:0; align-items:stretch;
+  }
+  #modalBox, #modalBox.light{
+    max-width:none; width:100%; max-height:100dvh; min-height:100dvh;
+    border-width:0; padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  .helpCopy{ font-size:15px !important; line-height:1.55 !important; }
+  .plTable{ min-width:440px; font-size:13px; }
+  .plTable th:first-child, .plTable td:first-child{
+    position:sticky; left:0; background:#fff; z-index:1;
+  }
+  .shareBtn, .lbForm button{ min-height:44px; }
+  .lbForm{ flex-direction:column; }
+  .lbForm input{ font-size:16px; width:100%; }
+}
+
+/* Short landscape phones: office and actions side by side, less chrome */
+@media (max-height:500px) and (max-width:960px){
+  body.playing #hud{
+    display:flex; flex-wrap:nowrap; align-items:center;
+    gap:8px; padding:4px 8px;
+  }
+  #hud .stat{ flex:1 1 0; min-width:0; }
+  .hud-company{ flex:1.4 1 0; max-width:34%; }
+  #helpBtn{ flex:0 0 auto; width:36px; height:36px; }
+  #hud .lbl .full{ display:none; }
+  #hud .lbl .short{ display:inline; }
+  .hud-company .lbl{ display:none; }
+  #hud .stat b{ margin-top:0; font-size:8px; }
+  #hintBar, #officeTop, #officeHint{ display:none; }
+  body.playing #main{
+    flex-direction:row; flex-wrap:nowrap; overflow:hidden;
+  }
+  body.playing #officeCol{
+    flex:1.15 1 0; min-width:0; min-height:0; max-height:none;
+    padding:4px 6px; border-bottom:none;
+  }
+  #officeSceneWrap{ position:relative; }
+  body.playing #officeSceneWrap{
+    flex:1 1 auto; height:auto; min-height:0; max-height:none;
+  }
+  #floorCircles{
+    position:absolute; left:4px; bottom:4px; z-index:6;
+    flex-direction:row; gap:4px; padding:0;
+  }
+  body.playing #side{
+    flex:1 1 0; min-width:0; max-width:none; min-height:0;
+    border-top:none; border-left:2px solid var(--border);
+  }
 }
 </style>
 </head>
@@ -550,11 +701,11 @@ button.ghost:hover{ border-color:var(--blue); }
 
   <div id="game">
     <div id="hud">
-      <div class="stat">COMPANY<b id="hudCompany">—</b></div>
-      <div class="stat budget">BUDGET<b id="hudBudget">$0</b></div>
-      <div class="stat">QUARTER<b id="hudQuarter">1/4</b></div>
-      <div class="stat timer">TIME<b id="hudTimer">75</b></div>
-      <div class="stat">REVENUE (Q)<b id="hudRevenue">$0</b></div>
+      <div class="stat hud-company"><span class="lbl">COMPANY</span><b id="hudCompany">—</b></div>
+      <div class="stat budget hud-budget"><span class="lbl"><span class="full">BUDGET</span><span class="short">CASH</span></span><b id="hudBudget">$0</b></div>
+      <div class="stat hud-quarter"><span class="lbl"><span class="full">QUARTER</span><span class="short">QTR</span></span><b id="hudQuarter">1/4</b></div>
+      <div class="stat timer hud-timer"><span class="lbl"><span class="full">TIME</span><span class="short">TIME</span></span><b id="hudTimer">75</b></div>
+      <div class="stat hud-rev"><span class="lbl"><span class="full">REVENUE (Q)</span><span class="short">REV</span></span><b id="hudRevenue">$0</b></div>
       <button id="helpBtn" title="How to play">?</button>
     </div>
     <div id="hintBar">—</div>
@@ -589,7 +740,7 @@ button.ghost:hover{ border-color:var(--blue); }
           <button class="toolBtn" id="toolTasks"><span class="ic">📋</span><span class="lb">TASKS</span></button>
           <button class="toolBtn" id="toolBuild"><span class="ic">🧱</span><span class="lb">BUILD</span><span class="badge" id="buildBadge">$1000</span></button>
         </div>
-        <div id="officeHint">Click an employee = $300 morale bonus</div>
+        <div id="officeHint">Tap an employee for a $300 morale bonus</div>
       </div>
       <div id="side">
         <div id="tabIntro"></div>
@@ -853,7 +1004,7 @@ function showTutorial(){
   clearInterval(tickInterval);
   showModal(`
     <h2 class="pixel" style="font-size:12px">HOW TO PLAY</h2>
-    <div style="text-align:left; font-size:11px; line-height:1.85; color:#33475b;">
+    <div class="helpCopy" style="text-align:left; font-size:13px; line-height:1.7; color:#33475b;">
       <p><b style="color:var(--blue)">1.</b> Hire in <b>RECRUIT</b>: Sales closes deals, Developer ships projects, HR slows burnout.</p>
       <p><b style="color:var(--blue)">2.</b> Leads appear in <b>SALES</b> — assign a free Sales rep.</p>
       <p><b style="color:var(--blue)">3.</b> Closed deals become projects in <b>TASKS</b> — assign a Developer to get paid.</p>
@@ -1777,6 +1928,10 @@ window.addEventListener('resize', ()=>{
   clearTimeout(_officeResizeTimer);
   _officeResizeTimer = setTimeout(()=>applyOfficeScale(), 80);
 });
+window.addEventListener('orientationchange', ()=>{
+  clearTimeout(_officeResizeTimer);
+  _officeResizeTimer = setTimeout(()=>applyOfficeScale(), 160);
+});
 
 function buildIsoFloor(){
   const floor = document.getElementById('floorLayer');
@@ -2160,7 +2315,7 @@ function renderSide(){
   if(state.activeTab==='recruit'){
     const rerollBtn = document.createElement('button');
     rerollBtn.className='card'; rerollBtn.style.cursor='pointer'; rerollBtn.style.textAlign='center';
-    rerollBtn.innerHTML = `<span style="font-size:10px; color:var(--blue)">REFRESH CANDIDATES</span>`;
+    rerollBtn.innerHTML = `<span class="refreshLbl">REFRESH CANDIDATES</span>`;
     rerollBtn.onclick = rerollCandidates;
     el.appendChild(rerollBtn);
     state.candidates.forEach(c=>{
@@ -2170,8 +2325,8 @@ function renderSide(){
       card.className='card';
       card.innerHTML = `
         <div class="row1"><span>${r.icon} ${c.name}</span><span class="role-tag ${r.tag}">${r.label}</span></div>
-        <div style="font-size:9px; color:#7d93aa; margin-bottom:6px;">${r.help}</div>
-        <div class="val">Hire: $${c.salary} <span style="font-size:9px; color:#7d93aa">(+ $${c.salary}/quarter)</span></div>
+        <div class="cardHelp">${r.help}</div>
+        <div class="val">Hire: $${c.salary} <span class="cardSub">(+ $${c.salary}/quarter)</span></div>
         <button ${(state.budget<c.salary || noRoom) ? 'disabled':''}>${noRoom?'NO DESKS':'HIRE'}</button>
       `;
       card.querySelector('button').onclick = ()=>hire(c.id);
