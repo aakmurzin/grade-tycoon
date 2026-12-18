@@ -9,21 +9,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root{
+  /* Grade brand, used as ink and accents on a light field */
   --navy:#111D29;
-  --navy2:#0A141E;
+  --navy2:#EAF4FF;
   --blue:#0351FF;
+  --blue-deep:#0240C7;
   --lblue:#6FC1FF;
   --green:#4ADE80;
-  --yellow:#FBBF24;
+  --green-ink:#17803D;
+  --yellow:#FFC83D;
+  --amber:#C48A04;
   --red:#EF4444;
-  --panel:#182636;
-  --border:#2A3D52;
-  --pixel:#1a1a2e;
+  --panel:#FFFFFF;
+  --border:#D5E6F7;
+  --muted:#5C738C;
+  --soft:#E7F2FF;
+  --pixel:#111D29;
 }
 *{box-sizing:border-box;}
 html{ height:100%; }
 body{
-  margin:0; background:var(--navy2); color:#E8EEF5;
+  margin:0; color:var(--navy);
+  background:
+    radial-gradient(820px 380px at 8% -8%, rgba(255,214,110,.55), transparent 55%),
+    linear-gradient(180deg, #7EC4FF 0%, #D4EEFF 46%, #F3FAFF 100%);
   font-family:'Space Grotesk',sans-serif;
   min-height:100%; min-height:100dvh; display:flex; align-items:center; justify-content:center;
   padding:16px;
@@ -31,8 +40,8 @@ body{
 }
 .pixel{font-family:'Press Start 2P',monospace;}
 #app{
-  width:100%; max-width:1140px; background:var(--navy);
-  border:4px solid var(--border); box-shadow:0 0 0 4px var(--navy2), 0 12px 0 rgba(0,0,0,.4);
+  width:100%; max-width:1140px; background:#fff;
+  border:4px solid #fff; box-shadow:0 18px 48px rgba(17, 55, 110, .16);
   position:relative; overflow:hidden;
 }
 /* Full-bleed play: fill Matebook / large laptop viewports (no letterbox) */
@@ -78,20 +87,20 @@ body.playing #tabContent{ max-height:none; flex:1; min-height:0; }
 /* ---------- START SCREEN ---------- */
 #start{ padding:36px 24px; text-align:center; }
 #start h1{
-  font-size:18px; color:var(--lblue); margin:10px 0 6px;
-  text-shadow:3px 3px 0 var(--blue);
+  font-size:18px; color:var(--blue); margin:10px 0 6px;
+  text-shadow:3px 3px 0 #C9E6FF;
 }
-#start p.sub{ font-size:11px; line-height:1.9; color:#9FB3C8; margin-bottom:26px; }
+#start p.sub{ font-size:11px; line-height:1.9; color:var(--muted); margin-bottom:26px; }
 .company-picks{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
 .startForm{
   max-width:420px; margin:0 auto 22px; text-align:left;
   display:flex; flex-direction:column; gap:10px;
 }
 .startForm label{
-  display:block; font-family:'Press Start 2P'; font-size:7px; color:#9FB3C8; margin-bottom:6px;
+  display:block; font-family:'Press Start 2P'; font-size:7px; color:var(--muted); margin-bottom:6px;
 }
 .startForm input{
-  width:100%; background:var(--panel); border:2px solid var(--border); color:#fff;
+  width:100%; background:var(--soft); border:2px solid var(--border); color:var(--navy);
   padding:10px 12px; font-family:'Space Grotesk',sans-serif; font-size:14px;
 }
 .startForm input:focus{ outline:none; border-color:var(--blue); }
@@ -101,32 +110,32 @@ body.playing #tabContent{ max-height:none; flex:1; min-height:0; }
   background:var(--panel); border:2px solid var(--border); padding:14px 16px;
 }
 #startLeaderboard h3{
-  font-family:'Press Start 2P'; font-size:9px; color:var(--lblue); margin:0 0 12px; text-align:center;
+  font-family:'Press Start 2P'; font-size:9px; color:var(--blue); margin:0 0 12px; text-align:center;
 }
 #startLeaderboard .lbTable{ width:100%; border-collapse:collapse; font-size:12px; }
-#startLeaderboard .lbTable th{ text-align:left; color:#7d93aa; padding:6px 4px; border-bottom:1px solid var(--border); font-size:10px; }
-#startLeaderboard .lbTable td{ padding:6px 4px; border-bottom:1px solid rgba(42,61,82,.6); color:#cfe0f0; }
-#startLeaderboard .lbTable td.rank{ width:28px; color:#8a99a8; font-weight:700; }
+#startLeaderboard .lbTable th{ text-align:left; color:var(--muted); padding:6px 4px; border-bottom:1px solid var(--border); font-size:10px; }
+#startLeaderboard .lbTable td{ padding:6px 4px; border-bottom:1px solid var(--soft); color:var(--navy); }
+#startLeaderboard .lbTable td.rank{ width:28px; color:var(--muted); font-weight:700; }
 #startLeaderboard .lbNote{ font-size:10px; color:#5a6b7d; margin:8px 0 0; text-align:center; }
 .pick{
-  background:var(--panel); border:3px solid var(--border); padding:16px; width:190px; cursor:pointer;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), inset -2px -2px 0 rgba(0,0,0,.35);
+  background:#fff; border:3px solid var(--border); padding:16px; width:190px; cursor:pointer;
+  box-shadow:0 4px 0 #E1EDF8;
   transition: transform .12s, border-color .12s;
 }
 .pick:hover{ border-color:var(--blue); transform:translateY(-3px); }
-.pick.sel{ border-color:var(--green); box-shadow:0 0 0 2px var(--green); }
+.pick.sel{ border-color:var(--green-ink); box-shadow:0 0 0 2px var(--green); }
 .pick .ico{ font-size:28px; margin-bottom:10px; filter:contrast(1.1); }
-.pick .name{ font-family:'Press Start 2P'; font-size:9px; color:var(--lblue); margin-bottom:8px; line-height:1.5; }
-.pick .desc{ font-size:11px; color:#9FB3C8; line-height:1.5; }
+.pick .name{ font-family:'Press Start 2P'; font-size:9px; color:var(--blue); margin-bottom:8px; line-height:1.5; }
+.pick .desc{ font-size:11px; color:var(--muted); line-height:1.5; }
 button.big{
   font-family:'Press Start 2P'; font-size:12px; background:var(--blue); color:#fff;
   border:none; padding:16px 32px; cursor:pointer;
   box-shadow:0 5px 0 #0233a8, inset -3px -3px 0 rgba(0,0,0,.25), inset 3px 3px 0 rgba(255,255,255,.25);
 }
 button.big:active{ box-shadow:0 2px 0 #0233a8; transform:translateY(3px); }
-button.big:disabled{ background:#2A3D52; box-shadow:0 5px 0 #17222f; cursor:not-allowed; color:#5a6b7d; }
+button.big:disabled{ background:#E6EEF6; box-shadow:0 5px 0 #D0DEEC; cursor:not-allowed; color:#8AA0B5; }
 button.ghost{
-  font-family:'Press Start 2P'; font-size:9px; background:transparent; color:var(--lblue);
+  font-family:'Press Start 2P'; font-size:9px; background:transparent; color:var(--blue);
   border:2px solid var(--border); padding:12px 18px; cursor:pointer; margin-top:10px;
 }
 button.ghost:hover{ border-color:var(--blue); }
@@ -135,64 +144,86 @@ button.ghost:hover{ border-color:var(--blue); }
 #game{ display:none; flex-direction:column; min-height:0; }
 #hud{
   display:flex; justify-content:space-between; align-items:center;
-  background:var(--navy2); border-bottom:3px solid var(--border);
+  background:#F4F9FF; border-bottom:3px solid var(--border);
   padding:10px 16px; font-family:'Press Start 2P'; font-size:8px; flex-wrap:wrap; gap:8px;
 }
-#hud .stat{ color:#9FB3C8; }
-#hud .stat b{ display:block; color:#fff; font-size:10px; margin-top:4px; }
-#hud .budget b{ color:var(--green); }
+#hud .stat{ color:var(--muted); }
+#hud .stat b{ display:block; color:var(--navy); font-size:10px; margin-top:4px; }
+#hud .budget b{ color:var(--green-ink); }
 #hud .budget.neg b{ color:var(--red); }
-#hud .timer b{ color:var(--yellow); }
+#hud .timer b{ color:var(--amber); }
 #helpBtn{
-  font-family:'Press Start 2P'; font-size:11px; background:var(--panel); color:var(--lblue);
+  font-family:'Press Start 2P'; font-size:11px; background:#fff; color:var(--blue);
   border:2px solid var(--border); width:30px; height:30px; cursor:pointer; flex-shrink:0;
-  box-shadow:inset -2px -2px 0 rgba(0,0,0,.35), inset 2px 2px 0 rgba(255,255,255,.08);
+  box-shadow:0 3px 0 #E1EDF8;
 }
 #helpBtn:hover{ border-color:var(--blue); }
 
 #hintBar{
-  background:#0d1826; border-bottom:2px solid var(--border); padding:8px 14px;
-  font-size:11px; color:var(--lblue); text-align:center; min-height:16px;
+  background:#EAF4FF; border-bottom:2px solid var(--border); padding:8px 14px;
+  font-size:11px; color:var(--blue); text-align:center; min-height:16px;
 }
 
 #main{ display:flex; flex-wrap:wrap; }
 #officeCol{ flex:1.4; min-width:420px; padding:14px; border-right:3px solid var(--border); }
 #officeTop{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-#officeTierName{ font-family:'Press Start 2P'; font-size:9px; color:var(--lblue); }
+#officeTierName{ font-family:'Press Start 2P'; font-size:9px; color:var(--blue); }
 #officeProgress{ font-size:10px; color:#7d93aa; }
 
 #officeSceneWrap{ display:flex; gap:8px; align-items:flex-end; justify-content:center; }
 #floorCircles{ display:flex; flex-direction:column-reverse; gap:6px; align-items:center; justify-content:flex-end; padding-bottom:2px; }
 .floorCircle{
-  width:22px; height:22px; border-radius:0; background:var(--panel); border:2px solid var(--border);
-  display:flex; align-items:center; justify-content:center; font-family:'Press Start 2P'; font-size:9px; color:#5a6b7d;
+  width:22px; height:22px; border-radius:0; background:#fff; border:2px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-family:'Press Start 2P'; font-size:9px; color:#8AA0B5;
   image-rendering:pixelated;
 }
-.floorCircle.unlocked{ color:#cfe0f0; border-color:var(--lblue); }
+.floorCircle.unlocked{ color:var(--navy); border-color:var(--lblue); }
 .floorCircle.active{ background:var(--blue); border-color:var(--lblue); color:#fff; }
 
 /* ---- ISOMETRIC OFFICE (Startup Company proportions) ---- */
 #officeScene{
   position:relative; width:100%; max-width:640px; height:500px; margin:0 auto;
-  border:3px solid var(--border); overflow:hidden;
+  border:3px solid #B7D98A; overflow:hidden;
   background:
-    linear-gradient(180deg, #c5d6ea 0%, #9eb6d0 22%, #6a849c 22%, #4a6078 100%);
-  box-shadow:inset 0 0 40px rgba(0,0,0,.25);
+    radial-gradient(120px 56px at 82% 12%, rgba(255,220,110,.95), rgba(255,220,110,0) 70%),
+    linear-gradient(180deg, #79C6FF 0%, #C5E9FF 30%, #D7F3A6 30%, #8ED85C 64%, #5EBE40 100%);
   min-height:280px;
 }
 #officeScene.tier2{
-  border-color:#4a7a5a;
-  background: linear-gradient(180deg, #cfe5d4 0%, #a8cbb4 22%, #6a849c 22%, #4a6078 100%);
+  border-color:#5EAE46;
+  background:
+    radial-gradient(120px 56px at 80% 12%, rgba(255,228,140,.95), rgba(255,228,140,0) 70%),
+    linear-gradient(180deg, #8FD0FF 0%, #D7F2FF 28%, #C8F08C 28%, #74CE4C 62%, #49B038 100%);
 }
 #officeScene.tier3{
   border-color:var(--blue);
-  box-shadow:inset 0 0 28px rgba(3,81,255,.2);
-  background: linear-gradient(180deg, #d6e6ff 0%, #b4ccf0 22%, #6a849c 22%, #4a6078 100%);
+  box-shadow:inset 0 0 0 2px rgba(111,193,255,.55);
+  background:
+    radial-gradient(130px 60px at 78% 11%, rgba(255,236,160,.98), rgba(255,236,160,0) 68%),
+    linear-gradient(180deg, #3D93FF 0%, #A9D6FF 28%, #D4F5A4 28%, #7ED456 64%, #45B038 100%);
 }
 .sceneBadge{
-  position:absolute; top:6px; left:8px; z-index:40; background:rgba(10,20,30,.85); color:#fff;
+  position:absolute; top:6px; left:8px; z-index:40; background:rgba(255,255,255,.92); color:var(--navy);
   font-family:'Press Start 2P'; font-size:7px; padding:4px 6px; letter-spacing:.5px;
+  border:2px solid rgba(255,255,255,.8);
 }
+#parkDecor{ position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.sun{
+  position:absolute; top:16px; right:22px; width:34px; height:34px; border-radius:50%;
+  background:radial-gradient(circle at 38% 38%, #fff8d4, #FFC83D 58%, #F5A524);
+  box-shadow:0 0 22px 8px rgba(255,200,60,.5);
+}
+.cloud{
+  position:absolute; height:12px; background:#fff; border-radius:8px; opacity:.95;
+  box-shadow:12px -7px 0 1px #fff, 26px 1px 0 -1px #fff;
+}
+.cloud.c1{ top:14px; left:42%; width:26px; animation:drift 8s ease-in-out infinite alternate; }
+.cloud.c2{ top:36px; right:18%; width:20px; animation:drift 11s ease-in-out infinite alternate-reverse; }
+@keyframes drift{ from{ transform:translateX(0); } to{ transform:translateX(16px); } }
+.tree{ position:absolute; height:auto; image-rendering:pixelated; }
+.isoProp.tree img{ width:46px; }
+.isoProp.tree.small img{ width:32px; }
+.isoProp.flowers img{ width:18px; }
 #isoWorld{
   position:absolute; left:50%; top:50%; width:0; height:0;
   transform:translateX(-50%);
@@ -208,8 +239,8 @@ button.ghost:hover{ border-color:var(--blue); }
 .isoFloor{
   position:absolute; width:50px; height:26px;
   transform:translate(-50%, -50%);
-  background-color:#c6c9ce;
-  background-image:url('assets/tiles/tile_t1_sm.png?v=7');
+  background-color:#f4d7a4;
+  background-image:url('assets/tiles/tile_t1_sm.png?v=12');
   background-size:100% 100%; background-position:center; background-repeat:no-repeat;
   clip-path:polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
   image-rendering:pixelated;
@@ -217,12 +248,12 @@ button.ghost:hover{ border-color:var(--blue); }
 }
 .isoFloor.alt{ filter:brightness(.93); }
 .isoFloor.tier2{
-  background-image:url('assets/tiles/tile_t2_sm.png?v=7');
-  background-color:#c8d4a8;
+  background-image:url('assets/tiles/tile_t2_sm.png?v=12');
+  background-color:#f6ecdc;
 }
 .isoFloor.tier3{
-  background-image:url('assets/tiles/tile_t3_sm.png?v=7');
-  background-color:#a8c4e8;
+  background-image:url('assets/tiles/tile_t3_sm.png?v=12');
+  background-color:#9ec6ff;
 }
 
 /* Back walls — iso edge segments (mirrored pair for N vs W) */
@@ -279,7 +310,7 @@ button.ghost:hover{ border-color:var(--blue); }
 .isoProp.conference img{ width:96px; height:auto; }
 .isoProp.partition{
   width:22px; height:20px;
-  background:rgba(110, 190, 200, .55);
+  background:rgba(111, 193, 255, .72);
   border:1px solid rgba(255,255,255,.35);
   clip-path:polygon(50% 0%, 100% 30%, 100% 100%, 50% 70%, 0 100%, 0 30%);
 }
@@ -334,26 +365,26 @@ button.ghost:hover{ border-color:var(--blue); }
 
 .spriteLabel{
   position:absolute; top:-18px; left:50%; transform:translateX(-50%); white-space:nowrap;
-  font-family:'Press Start 2P'; font-size:5px; background:rgba(10,20,30,.92); color:#fff;
+  font-family:'Press Start 2P'; font-size:5px; background:rgba(255,255,255,.94); color:var(--navy);
   padding:2px 4px; z-index:7; text-align:center; line-height:1.45; pointer-events:none;
-  box-shadow:0 1px 0 rgba(0,0,0,.35);
+  box-shadow:0 1px 0 rgba(17,29,41,.12);
 }
-.spriteLabel .st{ display:block; font-size:4px; color:#8fd6a0; }
-.spriteLabel .st.idle{ color:#9FB3C8; }
-.spriteLabel .st.low{ color:#ff9d9d; }
+.spriteLabel .st{ display:block; font-size:4px; color:var(--green-ink); }
+.spriteLabel .st.idle{ color:var(--muted); }
+.spriteLabel .st.low{ color:#E11D48; }
 
 #officeToolbar{
   display:flex; gap:8px; justify-content:center; margin-top:10px; max-width:620px; margin-left:auto; margin-right:auto;
 }
 .toolBtn{
-  flex:1; background:var(--panel); border:2px solid var(--border); color:#cfe0f0; cursor:pointer;
+  flex:1; background:#fff; border:2px solid var(--border); color:var(--navy); cursor:pointer;
   padding:8px 4px; display:flex; flex-direction:column; align-items:center; gap:3px;
-  box-shadow:inset -2px -2px 0 rgba(0,0,0,.3), inset 2px 2px 0 rgba(255,255,255,.06);
+  box-shadow:0 3px 0 #E1EDF8;
   position:relative;
 }
 .toolBtn .ic{ font-size:14px; }
 .toolBtn .lb{ font-family:'Press Start 2P'; font-size:6px; letter-spacing:.5px; }
-.toolBtn.active{ border-color:var(--blue); color:#fff; background:#1e3252; }
+.toolBtn.active{ border-color:var(--blue); color:#fff; background:var(--blue); box-shadow:0 3px 0 var(--blue-deep); }
 .toolBtn:disabled{ opacity:.4; cursor:not-allowed; }
 .toolBtn .badge{
   position:absolute; top:-6px; right:-4px; background:var(--yellow); color:#111; font-size:6px;
@@ -366,33 +397,34 @@ button.ghost:hover{ border-color:var(--blue); }
 #tabContent{ padding:12px; flex:1; overflow-y:auto; max-height:340px; }
 
 .card{
-  background:var(--panel); border:2px solid var(--border); padding:10px; margin-bottom:8px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  background:#fff; border:2px solid var(--border); padding:10px; margin-bottom:8px;
+  box-shadow:0 3px 0 #E7F0FA;
 }
 .card .row1{ display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:6px; }
 .card .role-tag{ font-size:8px; font-family:'Press Start 2P'; padding:2px 6px; color:#000; }
 .tag-sales{ background:var(--green); } .tag-dev{ background:var(--lblue); } .tag-hr{ background:var(--yellow); }
-.card .val{ font-family:'Press Start 2P'; font-size:10px; color:#fff; }
-.card .progress{ height:6px; background:#0A141E; border:1px solid var(--border); margin:6px 0; }
+.card .val{ font-family:'Press Start 2P'; font-size:10px; color:var(--navy); }
+.card .progress{ height:6px; background:#E7F0FA; border:1px solid var(--border); margin:6px 0; }
 .card .progress i{ display:block; height:100%; background:var(--blue); }
 .card button{
   width:100%; font-family:'Press Start 2P'; font-size:8px; padding:8px; margin-top:4px;
   background:var(--blue); color:#fff; border:none; cursor:pointer;
   box-shadow:inset -2px -2px 0 rgba(0,0,0,.3), inset 2px 2px 0 rgba(255,255,255,.2);
 }
-.card button:disabled{ background:#2A3D52; color:#5a6b7d; cursor:not-allowed; box-shadow:none; }
+.card button:disabled{ background:#E6EEF6; color:#8AA0B5; cursor:not-allowed; box-shadow:none; }
 .empty-note{ font-size:11px; color:#5a6b7d; text-align:center; padding:20px 8px; }
 
 /* ---------- MODAL ---------- */
 #modal{
-  display:none; position:absolute; inset:0; background:rgba(10,20,30,.94);
+  display:none; position:absolute; inset:0; background:rgba(126, 186, 230, .45);
   align-items:center; justify-content:center; padding:16px; z-index:30; overflow-y:auto;
 }
 #modalBox{
-  background:var(--panel); border:3px solid var(--blue); padding:24px; max-width:440px; width:100%;
+  background:#fff; border:3px solid var(--blue); padding:24px; max-width:440px; width:100%;
   text-align:center; max-height:92vh; overflow-y:auto;
+  box-shadow:0 16px 40px rgba(17,55,110,.18);
 }
-#modalBox h2{ font-family:'Press Start 2P'; font-size:14px; color:var(--lblue); margin:0 0 16px; }
+#modalBox h2{ font-family:'Press Start 2P'; font-size:14px; color:var(--blue); margin:0 0 16px; }
 #modalBox button{ margin-top:14px; }
 
 #modalBox.light{
@@ -536,6 +568,11 @@ button.ghost:hover{ border-color:var(--blue); }
           <div id="floorCircles"></div>
           <div id="officeScene" class="tier1">
             <div class="sceneBadge" id="sceneBadge">Q1 · 75s</div>
+            <div id="parkDecor" aria-hidden="true">
+              <div class="sun"></div>
+              <div class="cloud c1"></div>
+              <div class="cloud c2"></div>
+            </div>
             <div id="isoWorld">
               <div id="wallLayer"></div>
               <div id="floorLayer"></div>
@@ -587,7 +624,7 @@ function renderPixelLogo(cell){
 document.getElementById('startLogo').innerHTML = `
   <div class="logoRow">
     <img src="assets/ui/pixel_g_sm.png" alt="G" width="48" height="48" style="image-rendering:pixelated;width:48px;height:auto;">
-    <span class="pixel" style="font-size:20px;color:#fff;">GRADE</span>
+    <span class="pixel" style="font-size:20px;color:#111D29;">GRADE</span>
   </div>`;
 
 /* ===================== DATA ===================== */
@@ -642,9 +679,9 @@ const ASSET = {
   coffee: 'assets/furniture/coffee_sm.png?v=10',
   plant: 'assets/furniture/plant_sm.png?v=9',
   conference: 'assets/furniture/conference_sm.png?v=10',
-  wallN: 'assets/tiles/wall_n_sm.png?v=10',
-  wallW: 'assets/tiles/wall_w_sm.png?v=10',
-  wallWindow: 'assets/tiles/wall_window_sm.png?v=10',
+  wallN: 'assets/tiles/wall_n_sm.png?v=12',
+  wallW: 'assets/tiles/wall_w_sm.png?v=12',
+  wallWindow: 'assets/tiles/wall_window_sm.png?v=12',
   logo: 'assets/ui/pixel_g_sm.png',
   gradeLogo: 'assets/ui/grade_logo_sm.png?v=8',
 };
@@ -816,12 +853,12 @@ function showTutorial(){
   clearInterval(tickInterval);
   showModal(`
     <h2 class="pixel" style="font-size:12px">HOW TO PLAY</h2>
-    <div style="text-align:left; font-size:11px; line-height:1.85; color:#cfe0f0;">
-      <p><b style="color:var(--lblue)">1.</b> Hire in <b>RECRUIT</b>: Sales closes deals, Developer ships projects, HR slows burnout.</p>
-      <p><b style="color:var(--lblue)">2.</b> Leads appear in <b>SALES</b> — assign a free Sales rep.</p>
-      <p><b style="color:var(--lblue)">3.</b> Closed deals become projects in <b>TASKS</b> — assign a Developer to get paid.</p>
-      <p><b style="color:var(--lblue)">4.</b> Morale steps: without HR — 3 jobs yellow, +2 red, +1 quit. With HR — 5 / +4 / +1. Bonus ($300 click) raises one level (red→yellow→green).</p>
-      <p><b style="color:var(--lblue)">5.</b> Survive <b>4 quarters</b>. Earn revenue to expand the office floor (10×10 → 12×12 → 14×14, up to 12 desks). After each quarter a Grade-style P&amp;L fills another column.</p>
+    <div style="text-align:left; font-size:11px; line-height:1.85; color:#33475b;">
+      <p><b style="color:var(--blue)">1.</b> Hire in <b>RECRUIT</b>: Sales closes deals, Developer ships projects, HR slows burnout.</p>
+      <p><b style="color:var(--blue)">2.</b> Leads appear in <b>SALES</b> — assign a free Sales rep.</p>
+      <p><b style="color:var(--blue)">3.</b> Closed deals become projects in <b>TASKS</b> — assign a Developer to get paid.</p>
+      <p><b style="color:var(--blue)">4.</b> Morale steps: without HR — 3 jobs yellow, +2 red, +1 quit. With HR — 5 / +4 / +1. Bonus ($300 click) raises one level (red→yellow→green).</p>
+      <p><b style="color:var(--blue)">5.</b> Survive <b>4 quarters</b>. Earn revenue to expand the office floor (10×10 → 12×12 → 14×14, up to 12 desks). After each quarter a Grade-style P&amp;L fills another column.</p>
     </div>
     <button class="big" id="tutOk">GOT IT, START</button>
   `);
@@ -1186,8 +1223,9 @@ async function buildShareCard(){
 
   // Background
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0A141E');
-  bg.addColorStop(1, '#111D29');
+  bg.addColorStop(0, '#E7F4FF');
+  bg.addColorStop(0.45, '#FFFFFF');
+  bg.addColorStop(1, '#F4FBE8');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -1196,14 +1234,14 @@ async function buildShareCard(){
   ctx.fillRect(0, 0, 12, H);
 
   // Title
-  ctx.fillStyle = '#6FC1FF';
+  ctx.fillStyle = '#0351FF';
   ctx.font = '600 28px "Space Grotesk", system-ui, sans-serif';
   ctx.fillText('GRADE TYCOON', 48, 56);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#111D29';
   ctx.font = '700 42px "Space Grotesk", system-ui, sans-serif';
   const company = (state.company?.name || 'Company').slice(0, 36);
   ctx.fillText(company, 48, 110);
-  ctx.fillStyle = '#9FB3C8';
+  ctx.fillStyle = '#5C738C';
   ctx.font = '500 20px "Space Grotesk", system-ui, sans-serif';
   ctx.fillText('Annual Profit & Loss', 48, 144);
 
@@ -1218,7 +1256,7 @@ async function buildShareCard(){
   ctx.font = '600 16px "Space Grotesk", system-ui, sans-serif';
   ctx.fillText('Item', labelX, tableTop);
   cols.forEach((c, i)=>{
-    ctx.fillStyle = c.filled ? '#cfe0f0' : '#5a6b7d';
+    ctx.fillStyle = c.filled ? '#111D29' : '#B0BAC4';
     ctx.fillText(c.label, firstCol + i * colW, tableTop);
   });
 
@@ -1229,7 +1267,7 @@ async function buildShareCard(){
   ];
   rows.forEach((row, ri)=>{
     const y = tableTop + 44 + ri * 48;
-    ctx.fillStyle = row.bold ? '#ffffff' : '#9FB3C8';
+    ctx.fillStyle = row.bold ? '#111D29' : '#5C738C';
     ctx.font = (row.bold ? '700 ' : '500 ') + '18px "Space Grotesk", system-ui, sans-serif';
     ctx.fillText(row.label, labelX, y);
     cols.forEach((c, i)=>{
@@ -1238,7 +1276,7 @@ async function buildShareCard(){
         v = row.key === 'overheads' ? -c.overheads : c[row.key];
       }
       const text = (v == null) ? '—' : money(v);
-      ctx.fillStyle = (!c.filled) ? '#5a6b7d' : (v != null && v < 0 ? '#ff8a8a' : '#ffffff');
+      ctx.fillStyle = (!c.filled) ? '#B0BAC4' : (v != null && v < 0 ? '#EF4444' : '#111D29');
       ctx.font = (row.bold ? '700 ' : '500 ') + '18px "Space Grotesk", system-ui, sans-serif';
       ctx.fillText(text, firstCol + i * colW, y);
     });
@@ -1256,10 +1294,10 @@ async function buildShareCard(){
 
   // Links
   const url = gameUrl();
-  ctx.fillStyle = '#9FB3C8';
+  ctx.fillStyle = '#5C738C';
   ctx.font = '500 18px "Space Grotesk", system-ui, sans-serif';
   ctx.fillText('Play the game:', 48, 500);
-  ctx.fillStyle = '#6FC1FF';
+  ctx.fillStyle = '#0351FF';
   ctx.font = '600 20px "Space Grotesk", system-ui, sans-serif';
   ctx.fillText(url, 48, 530);
 
@@ -1708,9 +1746,9 @@ function applyOfficeScale(){
   // World origin (0,0) = north tip of the floor. Bounds are asymmetric.
   const halfW = (GRID - 1) * (TILE_W / 2);
   const floorH = (GRID - 1) * TILE_H;
-  const padTop = 58;    // wall sprites above north tip
-  const padBottom = 56; // south tip tile + conference/coffee overhang
-  const padX = 56;      // left/right tips + prop width
+  const padTop = 64;    // wall sprites above north tip
+  const padBottom = 72; // south tip + trees
+  const padX = 78;      // left/right tips + trees
 
   const contentW = halfW * 2 + padX * 2;
   const contentH = padTop + floorH + padBottom;
@@ -1873,6 +1911,13 @@ function syncProps(tier){
   propHtml += placeProp(`<img src="${ASSET.conference}" alt="" decoding="async">`, g - 2.2, g - 2.0, 12, 'conference');
   propHtml += placeProp(`<img src="${ASSET.coffee}" alt="" decoding="async">`, g - 1.2, g - 3.0, 13, 'coffee');
   propHtml += placeProp(`<img src="${ASSET.plant}" alt="" decoding="async">`, 0.9, g - 1.6, 11, 'plant');
+  // Trees sit on the lawn just outside the floor so they stay next to the building at any size
+  propHtml += placeProp(`<img src="assets/furniture/tree_sm.png?v=1" alt="" decoding="async">`, -1.45, g * 0.42, 3, 'tree');
+  propHtml += placeProp(`<img src="assets/furniture/tree_b_sm.png?v=1" alt="" decoding="async">`, g * 0.34, g + 0.85, 3, 'tree small');
+  propHtml += placeProp(`<img src="assets/furniture/tree_sm.png?v=1" alt="" decoding="async">`, g + 0.7, g * 0.38, 3, 'tree');
+  propHtml += placeProp(`<img src="assets/furniture/tree_b_sm.png?v=1" alt="" decoding="async">`, g + 1.05, g * 0.62, 3, 'tree small');
+  propHtml += placeProp(`<img src="assets/furniture/flowers_sm.png?v=1" alt="" decoding="async">`, g * 0.38, g + 0.15, 2, 'flowers');
+  propHtml += placeProp(`<img src="assets/furniture/flowers_sm.png?v=1" alt="" decoding="async">`, g + 0.15, g * 0.7, 2, 'flowers');
   if(tier.id>=2){
     propHtml += placeProp(`<img src="${ASSET.plant}" alt="" decoding="async">`, g - 1.4, 1.0, 10, 'plant');
     propHtml += placeProp('<div class="partition"></div>', g/2, 2.4, 9, '');
@@ -2115,7 +2160,7 @@ function renderSide(){
   if(state.activeTab==='recruit'){
     const rerollBtn = document.createElement('button');
     rerollBtn.className='card'; rerollBtn.style.cursor='pointer'; rerollBtn.style.textAlign='center';
-    rerollBtn.innerHTML = `<span style="font-size:10px; color:var(--lblue)">REFRESH CANDIDATES</span>`;
+    rerollBtn.innerHTML = `<span style="font-size:10px; color:var(--blue)">REFRESH CANDIDATES</span>`;
     rerollBtn.onclick = rerollCandidates;
     el.appendChild(rerollBtn);
     state.candidates.forEach(c=>{
