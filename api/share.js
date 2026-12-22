@@ -100,7 +100,14 @@ async function loadShare(id) {
   }
 }
 
+const PAGE_TEXT = {
+  en: { net: 'Net profit', play: 'Play Grade Tycoon', grade: 'Open grade.app', share: 'Share this result' },
+  es: { net: 'Utilidad neta', play: 'Jugar a Grade Tycoon', grade: 'Abrir grade.app', share: 'Compartir este resultado' },
+};
+
 function sharePageHtml(origin, id, meta) {
+  const lang = meta.lang === 'es' ? 'es' : 'en';
+  const text = PAGE_TEXT[lang];
   const company = escapeHtml(meta.company || 'Grade Tycoon');
   const net = escapeHtml(meta.netLabel || '');
   const title = escapeHtml(meta.title || `${company} — Grade Tycoon P&L`);
@@ -113,7 +120,7 @@ function sharePageHtml(origin, id, meta) {
   const playUrl = escapeHtml(meta.playUrl || origin);
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -130,27 +137,29 @@ function sharePageHtml(origin, id, meta) {
 <meta name="twitter:title" content="${title}">
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="${imageUrl}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;800&display=swap">
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-    background:#0A141E;color:#E8EEF5;font-family:'Space Grotesk',system-ui,sans-serif;padding:24px;}
-  .card{max-width:720px;width:100%;text-align:center;}
-  img{width:100%;height:auto;border:2px solid #2A3D52;display:block;}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+    background:#8fd0f7;color:#2b2146;font-family:Manrope,system-ui,sans-serif;padding:24px;}
+  .card{max-width:720px;width:100%;box-sizing:border-box;padding:18px;text-align:center;background:#fffaf0;
+    box-shadow:0 -3px 0 #2b2146,0 3px 0 #2b2146,-3px 0 0 #2b2146,3px 0 0 #2b2146;}
+  img{width:100%;height:auto;display:block;}
   h1{font-size:22px;margin:20px 0 8px;}
-  p{color:#9FB3C8;line-height:1.5;margin:0 0 16px;}
+  p{line-height:1.5;margin:0 0 16px;}
   a.btn{display:inline-block;background:#0351FF;color:#fff;text-decoration:none;
-    padding:12px 18px;font-weight:700;margin:4px;}
-  a.sub{color:#6FC1FF;}
+    border:3px solid #2b2146;padding:12px 18px;font-weight:800;margin:4px;}
+  a.btn.alt{background:#fff;color:#2b2146;}
+  a.sub{color:#0351FF;}
 </style>
 </head>
 <body>
   <div class="card">
     <img src="${imageUrl}" alt="${company} P&amp;L card" width="1200" height="630">
     <h1>${company}</h1>
-    <p>${net ? `Net profit: <strong style="color:#fff">${net}</strong><br>` : ''}${desc}</p>
-    <a class="btn" href="${playUrl}">Play Grade Tycoon</a>
-    <a class="btn" href="https://grade.app" style="background:#182636;border:1px solid #2A3D52;">Open grade.app</a>
-    <p style="margin-top:18px;font-size:13px"><a class="sub" href="${pageUrl}">Share this result</a></p>
+    <p>${net ? `${text.net}: <strong>${net}</strong><br>` : ''}${desc}</p>
+    <a class="btn" href="${playUrl}">${text.play}</a>
+    <a class="btn alt" href="https://grade.app/?utm_source=grade-tycoon&amp;utm_medium=game&amp;utm_campaign=share-page">${text.grade}</a>
+    <p style="margin-top:18px;font-size:13px"><a class="sub" href="${pageUrl}">${text.share}</a></p>
   </div>
 </body>
 </html>`;
@@ -181,6 +190,7 @@ module.exports = async function handler(req, res) {
         return res.json({ error: 'image too large or empty' });
       }
       const meta = {
+        lang: body.meta?.lang === 'es' ? 'es' : 'en',
         company: String(body.meta?.company || 'Company').slice(0, 48),
         netLabel: String(body.meta?.netLabel || '').slice(0, 24),
         title: String(body.meta?.title || '').slice(0, 80),

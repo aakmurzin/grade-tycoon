@@ -52,7 +52,10 @@ curl -H "Authorization: Bearer $LEADERBOARD_EXPORT_SECRET" \
 
 ```
 api/leaderboard.js   GET/POST scores
-public/index.html    entire game (ISO office + economy + P&L)
+public/index.html    page, economy, P&L, leaderboard
+public/office.js     pixel office on canvas
+public/i18n.js       Spanish texts
+public/style.css     look and layout
 files/               original prototype handoff (reference)
 ```
 

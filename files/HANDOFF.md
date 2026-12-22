@@ -24,8 +24,11 @@ Economy loop, roles, morale, desk building, and Grade brand tokens are the same 
 ## Architecture
 
 - **Economy** — `setInterval(tick, 100)` (not frame-tied)
-- **Visuals** — `requestAnimationFrame` for walk/idle on isometric coords
-- **deskIndex** still bridges logic ↔ layout; `deskPos(i)` / `deskGridPos(i)` map to iso screen space
+- **Visuals** — `public/office.js` draws the room on one canvas from `state`; it never changes the rules. Sprites in `public/assets/px` are copied from the Grade trainer (`npm run assets:pixel` there)
+- **People** — each has an invisible button of at least 44×48 px; a tap goes to the most tired person nearby
+- **Work lists** — waiting cards first, so the next one lands under the same finger. The game is about click speed: keep it that way
+- **Languages** — `public/i18n.js`, English text is the key; `?lang=es` picks Spanish
+- **Links out** — `gradeLink()` and `nextGameLink()` in `index.html`; `TRAINER_URL` is the one place to change the trainer's address
 - **P&L** — `buildPLTable(history)` always builds 4 quarter columns via `quarterColumns()`
 - **Leaderboard** — `GET/POST /api/leaderboard` (Redis when env set, else process memory)
 
@@ -35,7 +38,7 @@ Economy loop, roles, morale, desk building, and Grade brand tokens are the same 
 
 ```
 --navy #111D29 · --blue #0351FF · --lblue #6FC1FF · --green #4ADE80
-Fonts: Press Start 2P (pixel chrome) + Space Grotesk (P&L / product UI)
+Font: Manrope. Look: ink frames with notched corners (`--frame` in `public/style.css`), warm paper, 2000s pixel sprites
 ```
 
 Light P&L modal still intentionally breaks from dark pixel chrome — marketing payoff.
