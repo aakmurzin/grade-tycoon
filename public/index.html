@@ -6,44 +6,65 @@
 <title>Grade Tycoon</title>
 <meta name="description" content="Build your agency in 4 quarters. See a real Grade-style P&L — then run the real thing on grade.app.">
 <meta name="theme-color" content="#8fd0f7">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app">
 
   <div id="start">
-    <select id="langSelect" aria-label="Language / Idioma">
-      <option value="en">English</option>
-      <option value="es">Español</option>
-    </select>
-    <div id="startLogo"></div>
-    <h1 class="pixel">GRADE TYCOON</h1>
-    <p class="sub"><span data-t>Hire a team, close deals, grow the office.</span><br><span data-t>4 quarters — then a real Grade-style P&amp;L and the leaderboard.</span></p>
-    <div class="company-picks" id="picks"></div>
-    <div class="startForm">
-      <div>
-        <label for="playerName" data-t>Your name</label>
-        <input id="playerName" maxlength="16" placeholder="e.g. Alex" autocomplete="nickname" />
-      </div>
-      <div>
-        <label for="companyName" data-t>Company name</label>
-        <input id="companyName" maxlength="28" placeholder="e.g. Northwind Studio" autocomplete="organization" />
-      </div>
-      <div>
-        <label for="playerEmail"><span data-t>Email</span> <span data-t>(optional)</span></label>
-        <input id="playerEmail" type="email" maxlength="64" placeholder="you@company.com" autocomplete="email" />
-        <div class="hint" data-t>We may follow up about Grade — never spam.</div>
-      </div>
+    <header id="titleBar">
+      <img id="startLogo" src="assets/ui/grade_logo_sm.png?v=8" alt="Grade" width="60" height="60">
+      <select id="langSelect" aria-label="Language / Idioma">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+      </select>
+    </header>
+    <div id="titleCopy">
+      <h1>GRADE TYCOON</h1>
+      <p><span data-t>Hire a team, close deals, grow the office.</span> <span data-t>Four fast quarters, one place in the top 10.</span></p>
     </div>
-    <button class="big" id="startBtn" data-t disabled>START GAME</button>
-    <div id="startLeaderboard">
-      <h3 data-t>TOP 10 LEADERBOARD</h3>
+    <div id="titleOffice" aria-hidden="true" inert>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <canvas></canvas>
+      <div class="layer"></div>
+    </div>
+    <nav id="titleActions">
+      <button class="big" id="playBtn" type="button" data-t>PLAY</button>
+      <button class="ghost" id="topBtn" type="button" data-t>TOP 10</button>
+    </nav>
+
+    <dialog id="setup" aria-labelledby="setupTitle">
+      <button class="close" type="button" data-close aria-label="Close">✕</button>
+      <h2 id="setupTitle" data-t>Your company</h2>
+      <div class="company-picks" id="picks"></div>
+      <div class="startForm">
+        <div>
+          <label for="playerName" data-t>Your name</label>
+          <input id="playerName" maxlength="16" placeholder="e.g. Alex" autocomplete="nickname" />
+        </div>
+        <div>
+          <label for="companyName" data-t>Company name</label>
+          <input id="companyName" maxlength="28" placeholder="e.g. Northwind Studio" autocomplete="organization" />
+        </div>
+        <div class="wide">
+          <label for="playerEmail"><span data-t>Email</span> <span data-t>(optional)</span></label>
+          <input id="playerEmail" type="email" maxlength="64" placeholder="you@company.com" autocomplete="email" />
+          <div class="hint" data-t>We may follow up about Grade — never spam.</div>
+        </div>
+      </div>
+      <button class="big" id="startBtn" type="button" data-t disabled>START GAME</button>
+    </dialog>
+
+    <dialog id="startLeaderboard" aria-labelledby="topTitle">
+      <button class="close" type="button" data-close aria-label="Close">✕</button>
+      <h2 id="topTitle" data-t>TOP 10 LEADERBOARD</h2>
       <table class="lbTable">
         <thead><tr><th>#</th><th data-t>CEO</th><th data-t>Company</th><th data-t style="text-align:right;">Score</th></tr></thead>
-        <tbody id="startLbBody"><tr><td colspan="4" style="color:#5a6b7d;text-align:center;" data-t>Loading…</td></tr></tbody>
+        <tbody id="startLbBody"><tr><td colspan="4" data-t>Loading…</td></tr></tbody>
       </table>
       <p class="lbNote" data-t>Survive 4 quarters · Score = Net Profit + 15% revenue</p>
-    </div>
+    </dialog>
   </div>
 
   <div id="game">
@@ -89,12 +110,9 @@
   <div id="modal"><div id="modalBox"></div></div>
 </div>
 
-<script src="i18n.js?v=1"></script>
+<script src="i18n.js?v=2"></script>
 <script src="office.js?v=1"></script>
 <script>
-document.getElementById('startLogo').innerHTML =
-  '<img src="assets/ui/grade_logo_sm.png?v=8" alt="Grade" width="104" height="104">';
-
 /* ===================== DATA ===================== */
 const COMPANIES = [
   {id:'agency', ico:'project_brand', name:'DESIGN AGENCY', desc:'Creative work and deadlines. Start: $15,000', budget:15000},
@@ -218,10 +236,18 @@ COMPANIES.forEach(c=>{
   picksEl.appendChild(div);
 });
 translatePage();
+document.getElementById('playBtn').onclick = ()=>document.getElementById('setup').showModal();
+document.getElementById('topBtn').onclick = ()=>document.getElementById('startLeaderboard').showModal();
+document.querySelectorAll('#start dialog').forEach(d=>{
+  // The dialog itself is hit only outside its content: that is the backdrop.
+  d.addEventListener('click', ev=>{ if(ev.target === d || ev.target.closest('[data-close]')) d.close(); });
+});
 document.getElementById('playerName').addEventListener('input', refreshStartBtn);
 document.getElementById('companyName').addEventListener('input', refreshStartBtn);
 document.getElementById('startBtn').onclick = ()=>{
   state = initState(selectedCompany);
+  document.getElementById('setup').close();
+  Office.reset(titleLayer);
   document.body.classList.add('playing');
   document.getElementById('start').style.display='none';
   document.getElementById('game').style.display='flex';
@@ -1146,7 +1172,7 @@ function restart(){
   clearInterval(tickInterval);
   Office.reset(document.getElementById('spritesLayer'));
   document.getElementById('game').style.display='none';
-  document.getElementById('start').style.display='block';
+  document.getElementById('start').style.display='';
   document.body.classList.remove('playing');
   document.getElementById('startBtn').disabled = true;
   document.querySelectorAll('.pick').forEach(p=>p.classList.remove('sel'));
@@ -1206,8 +1232,43 @@ function renderOffice(){
   updateBuildButton();
 }
 
+/** A busy headquarters for the title screen. Pure scenery: no rules run here. */
+const titleLayer = document.querySelector('#titleOffice .layer');
+const titleCanvas = document.querySelector('#titleOffice canvas');
+const titleTeam = [
+  ['sales','Alex'], ['dev','Kate'], ['dev','Tomas'], ['hr','Maria'], ['sales','Nastya'],
+  ['dev','Jakub'], ['sales','Olga'], ['dev','Petr'], ['dev','Sam'],
+].map(([role, name], i)=>({ id:'title'+i, role, name, deskIndex:i, status:'idle', workId:null }));
+const titleState = {
+  desks: titleTeam.map(e=>e.id),
+  employees: titleTeam,
+  leads: [],
+  projects: [0,1,2].map(i=>({ id:'job'+i, who:i*3, progress:i*33 })),
+};
+let titleLast = 0;
+function animateTitle(){
+  const now = performance.now();
+  const dt = Math.min(100, now - titleLast);
+  titleLast = now;
+  titleState.projects.forEach(job=>{
+    let emp = titleTeam[job.who];
+    job.progress += dt / 90;
+    if(job.progress >= 100){
+      Office.earn(titleLayer, emp.id, rand(8, 24) * 100);
+      emp.status = 'idle'; emp.workId = null;
+      job.progress = 0;
+      const free = titleTeam.filter(e=>e !== emp && e.status === 'idle');
+      emp = pick(free);
+      job.who = titleTeam.indexOf(emp);
+    }
+    emp.status = 'working'; emp.workId = job.id;
+  });
+  Office.draw({ canvas: titleCanvas, layer: titleLayer, state: titleState, tier: 3, mood: ()=>'green', onPerson: ()=>{} });
+}
+
 function animate(){
-  if(state){
+  if(!state) animateTitle();
+  else {
     Office.draw({
       canvas: document.getElementById('officeCanvas'),
       layer: document.getElementById('spritesLayer'),

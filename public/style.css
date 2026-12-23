@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Press+Start+2P&display=swap');
 
 /* 2000s pixel look, shared with the Grade trainer: ink frames with notched corners, warm paper, flat colours. */
 :root {
@@ -71,36 +71,63 @@ button.big:disabled, .card button:disabled, .toolBtn:disabled {
   cursor: not-allowed;
 }
 
-/* ---------- Start screen ---------- */
-#start { padding: 28px 24px 32px; text-align: center; background: var(--paper); box-shadow: var(--frame), 0 9px 0 rgba(43, 33, 70, .25); }
-#langSelect { position: absolute; top: 14px; right: 14px; min-height: 40px; padding: 6px 10px; font: 600 14px Manrope, system-ui, sans-serif; color: var(--navy); background: #fff; border: 3px solid var(--ink); border-radius: 0; }
-#startLogo img { display: block; margin: 0 auto; }
-#start h1 { margin: 6px 0; font-size: 28px; font-weight: 800; color: var(--blue); }
-#start p.sub { margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: var(--muted); }
-.company-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
-.pick { padding: 16px 14px; background: #fff; box-shadow: var(--frame); cursor: pointer; }
+/* ---------- Title screen ---------- */
+body:not(.playing) { display: block; padding: 0; }
+body:not(.playing) #app { max-width: none; }
+#start {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto 1fr;
+  grid-template-areas: 'bar bar' '. office' 'copy office' 'actions office' '. office';
+  gap: 0 24px;
+  height: 100dvh;
+  min-height: 560px;
+  padding: max(18px, env(safe-area-inset-top)) max(28px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+  overflow: hidden;
+}
+body.playing #start { display: none; }
+#titleBar { grid-area: bar; z-index: 2; display: flex; align-items: center; justify-content: space-between; }
+#startLogo { display: block; padding: 4px; background: var(--paper); box-shadow: var(--frame); }
+#langSelect { min-height: 42px; padding: 6px 10px; font: 600 14px Manrope, system-ui, sans-serif; color: var(--navy); background: #fff; border: none; border-radius: 0; box-shadow: var(--frame); }
+#titleCopy { grid-area: copy; z-index: 1; }
+/* Drawn on an 8px grid: sizes are multiples of 8 so every pixel stays square. */
+#start h1 {
+  margin: 0;
+  font: 400 56px/1.25 'Press Start 2P', Manrope, sans-serif;
+  color: #fff;
+  text-shadow:
+    -3px 0 0 var(--ink), 3px 0 0 var(--ink), 0 -3px 0 var(--ink), 0 3px 0 var(--ink),
+    -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink),
+    0 6px 0 var(--blue), 3px 6px 0 var(--blue), -3px 6px 0 var(--blue),
+    0 9px 0 var(--ink), 3px 9px 0 var(--ink), -3px 9px 0 var(--ink);
+}
+#titleCopy p { margin: 20px 0 28px; font-size: 17px; font-weight: 600; line-height: 1.5; }
+#titleOffice { grid-area: office; position: relative; min-width: 0; min-height: 0; }
+#titleOffice canvas, #titleOffice .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+#titleActions { grid-area: actions; z-index: 1; display: grid; grid-template-columns: 1fr auto; gap: 18px; padding: 3px; }
+#playBtn { min-height: 68px; font-size: 24px; }
+button.ghost { min-height: 52px; padding: 10px 20px; font-size: 15px; font-weight: 800; background: #fff; border: none; cursor: pointer; box-shadow: var(--frame), inset 0 -4px 0 #e2d3bd; }
+
+#start dialog { width: min(640px, calc(100vw - 26px)); max-height: calc(100dvh - 26px); padding: 22px; overflow-y: auto; color: var(--navy); background: var(--paper); border: none; box-shadow: var(--frame); }
+#start dialog::backdrop { background: rgba(43, 33, 70, .55); }
+#start dialog h2 { margin: 6px 52px 18px 0; font-size: 20px; font-weight: 800; }
+#start dialog .close { float: right; width: 42px; height: 42px; font-size: 16px; font-weight: 800; background: #fff; border: none; cursor: pointer; box-shadow: var(--frame); }
+#start dialog button.big { width: calc(100% - 6px); margin: 3px; }
+.company-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0 3px 20px; }
+.pick { padding: 12px 10px; text-align: center; background: #fff; box-shadow: var(--frame); cursor: pointer; }
 .pick:hover { background: #fff7e0; }
 .pick.sel { background: #ffe59a; }
-.pick .ico { display: block; width: 56px; height: 56px; margin: 0 auto 10px; image-rendering: pixelated; }
-.pick .name { margin-bottom: 4px; font-size: 15px; font-weight: 800; }
-.pick .desc { font-size: 13px; line-height: 1.5; color: var(--muted); }
-.startForm { max-width: 440px; margin: 0 auto 24px; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.pick .ico { display: block; width: 42px; height: 42px; margin: 0 auto 8px; image-rendering: pixelated; }
+.pick .name { margin-bottom: 4px; font-size: 14px; font-weight: 800; line-height: 1.25; }
+.pick .desc { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.startForm { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.startForm .wide { grid-column: 1 / -1; }
 .startForm label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .startForm label span + span { font-weight: 500; }
-.startForm input {
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 12px;
-  /* 16px keeps iOS Safari from zooming into the field */
-  font-size: 16px;
-  background: #fff;
-  border: 3px solid var(--ink);
-  border-radius: 0;
-}
+/* 16px keeps iOS Safari from zooming into the field */
+.startForm input { width: 100%; min-height: 46px; padding: 10px 12px; font-size: 16px; background: #fff; border: 3px solid var(--ink); border-radius: 0; }
 .startForm input:focus { outline: none; border-color: var(--blue); }
 .startForm .hint { margin-top: 6px; font-size: 12px; color: var(--muted); }
-#startLeaderboard { max-width: 560px; margin: 32px auto 0; padding: 16px; text-align: left; background: #fff; box-shadow: var(--line); }
-#startLeaderboard h3 { margin: 0 0 10px; font-size: 15px; text-align: center; }
 
 .lbTable { width: 100%; border-collapse: collapse; font-size: 14px; }
 .lbTable th { padding: 6px 4px; text-align: left; font-size: 12px; color: var(--muted); border-bottom: 2px solid var(--border); }
@@ -263,14 +290,36 @@ body.playing #game {
 .gradeFooter img { display: block; height: 56px; width: auto; }
 .gradeFooter a { font-size: 13px; font-weight: 600; text-decoration: none; color: var(--muted); }
 
+@media (max-width: 1000px) {
+  #start h1 { font-size: 48px; }
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  #start {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(200px, 1fr) auto;
+    grid-template-areas: 'bar' 'copy' 'office' 'actions';
+    padding: max(12px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+  }
+  #startLogo { width: 48px; height: 48px; }
+  #titleCopy { padding-top: 26px; text-align: center; }
+  #titleCopy p { margin: 20px 0 0; font-size: 15px; line-height: 1.4; }
+  #titleOffice { margin: 0 -10px; }
+  #start dialog { padding: 16px; }
+  .pick .desc { display: none; }
+  .pick { padding: 12px 6px; }
+  .pick .name { margin: 0; font-size: 12px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #start { grid-template-columns: minmax(300px, 46%) minmax(0, 1fr); min-height: 0; padding-block: 8px; }
+  #startLogo { width: 40px; height: 40px; }
+  #start h1 { font-size: 32px; }
+  #titleCopy p { margin: 16px 0; font-size: 14px; }
+  #playBtn { min-height: 54px; }
+}
+
 /* ---------- Phone ---------- */
 @media (max-width: 720px) {
-  body { padding: max(14px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom)); }
-  #start { padding: 18px 16px 24px; }
-  .company-picks, .nextRow { grid-template-columns: 1fr; }
-  .pick { display: grid; grid-template-columns: auto 1fr; gap: 0 14px; text-align: left; }
-  .pick .ico { grid-row: 1 / 3; width: 42px; height: 42px; margin: 0; align-self: center; }
-  .pick .name { margin: 0; }
+  .nextRow { grid-template-columns: 1fr; }
   button.big { width: 100%; }
   body.playing #game { gap: 10px; padding: max(10px, env(safe-area-inset-top)) 10px 0; }
   #hud { gap: 12px; padding: 8px 10px; justify-content: space-between; }
