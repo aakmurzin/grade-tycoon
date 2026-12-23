@@ -130,7 +130,6 @@ const TEXTS = {
     "Annual Profit & Loss": "P&L anual",
     "Net profit (year)": "Utilidad neta (año)",
     "Play the game:": "Juega aquí:",
-    "Net profit {net}. Play Grade Tycoon, then run live P&L on grade.app.": "Utilidad neta {net}. Juega a Grade Tycoon y lleva tu P&L en vivo en grade.app.",
     "Uploading result card…": "Subiendo la imagen…",
     "Card ready — preview image will show in the post.": "Lista: la imagen aparecerá en la publicación.",
     "Preparing card…": "Preparando la imagen…",

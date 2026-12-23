@@ -8,7 +8,6 @@
  * Export contacts (emails) for mailing list:
  *   GET /api/leaderboard?export=contacts
  *   Header: Authorization: Bearer <LEADERBOARD_EXPORT_SECRET>
- *   or ?secret=<LEADERBOARD_EXPORT_SECRET>
  *
  * Without Redis env vars, scores live in process memory (fine for local / single instance).
  */
@@ -19,70 +18,35 @@ const MAX = 50;
 const TOP = 10;
 const MAX_CONTACTS = 5000;
 
+const { redisCreds, redisCmd, rateLimited, sameSecret, cleanText } = require('./_lib');
+
+/** Far above anything four quarters can earn; keeps joke scores off the board. */
+const MAX_MONEY = 1_000_000;
+
 /** @type {{ name: string, company: string, email?: string, netProfit: number, score: number, at: string }[]} */
 let memory = [];
 /** @type {{ email: string, name: string, company: string, score: number, at: string }[]} */
 let contactsMemory = [];
 
-function redisCreds() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  return { url, token };
+// With Redis configured a failed read must fail the request: falling back to an empty list here
+// would let the next save wipe everyone's scores and contacts.
+async function load(key, fallback) {
+  const raw = await redisCmd(['GET', key]);
+  if (raw == null) return fallback.slice();
+  return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
 
-async function redisCmd(command) {
-  const creds = redisCreds();
-  if (!creds) return null;
-  const res = await fetch(`${creds.url}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${creds.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(command),
-  });
-  if (!res.ok) throw new Error(`Redis error ${res.status}`);
-  const data = await res.json();
-  return data.result;
-}
-
-async function loadAll() {
-  try {
-    const raw = await redisCmd(['GET', KEY]);
-    if (raw == null) return memory.slice();
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
-  } catch {
-    return memory.slice();
-  }
-}
+const loadAll = () => load(KEY, redisCreds() ? [] : memory);
+const loadContacts = () => load(CONTACTS_KEY, redisCreds() ? [] : contactsMemory);
 
 async function saveAll(list) {
   memory = list.slice(0, MAX);
-  try {
-    await redisCmd(['SET', KEY, JSON.stringify(memory)]);
-  } catch {
-    /* memory-only fallback */
-  }
-}
-
-async function loadContacts() {
-  try {
-    const raw = await redisCmd(['GET', CONTACTS_KEY]);
-    if (raw == null) return contactsMemory.slice();
-    return typeof raw === 'string' ? JSON.parse(raw) : raw;
-  } catch {
-    return contactsMemory.slice();
-  }
+  await redisCmd(['SET', KEY, JSON.stringify(memory)]);
 }
 
 async function saveContacts(list) {
   contactsMemory = list.slice(0, MAX_CONTACTS);
-  try {
-    await redisCmd(['SET', CONTACTS_KEY, JSON.stringify(contactsMemory)]);
-  } catch {
-    /* memory-only fallback */
-  }
+  await redisCmd(['SET', CONTACTS_KEY, JSON.stringify(contactsMemory)]);
 }
 
 /** Keep emails for mailing list even if the score falls out of the top board. */
@@ -104,13 +68,6 @@ async function upsertContact(entry) {
   await saveContacts(list);
 }
 
-function sanitizeName(name) {
-  return String(name || 'CEO')
-    .replace(/[<>&"']/g, '')
-    .trim()
-    .slice(0, 16) || 'CEO';
-}
-
 function sanitizeEmail(email) {
   const s = String(email || '')
     .trim()
@@ -123,8 +80,9 @@ function sanitizeEmail(email) {
 
 function publicEntry(e) {
   return {
-    name: e.name,
-    company: e.company,
+    // Cleaned on the way out too: older rows were stored as typed.
+    name: cleanText(e.name, 16, 'CEO'),
+    company: cleanText(e.company, 32, 'Studio'),
     netProfit: e.netProfit,
     totalRevenue: e.totalRevenue,
     score: e.score,
@@ -145,12 +103,12 @@ function exportAuthorized(req) {
   if (!expected) return false;
   const auth = String(req.headers.authorization || '');
   const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
-  const q = typeof req.query?.secret === 'string' ? req.query.secret : '';
-  return bearer === expected || q === expected;
+  return sameSecret(bearer, expected);
 }
 
 function contactsToCsv(contacts) {
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // A leading = + - @ would run as a formula when the file is opened in Excel.
+  const esc = (v) => `"${String(v ?? '').replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
   const lines = ['email,name,company,score,at'];
   for (const c of contacts) {
     lines.push([c.email, c.name, c.company, c.score, c.at].map(esc).join(','));
@@ -159,26 +117,19 @@ function contactsToCsv(contacts) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-  if (req.method === 'OPTIONS') {
-    res.status(204).end();
-    return;
-  }
-
   try {
     if (req.method === 'GET') {
       const exportMode = req.query?.export;
       if (exportMode === 'contacts' || exportMode === 'emails') {
-        if (!exportAuthorized(req)) {
-          res.status(401).json({
-            error: 'Unauthorized',
-            hint: 'Set LEADERBOARD_EXPORT_SECRET and pass Authorization: Bearer <secret>',
-          });
+        if (await rateLimited(req, 'export', 10, 600)) {
+          res.status(429).json({ error: 'Too many requests' });
           return;
         }
+        if (!exportAuthorized(req)) {
+          res.status(401).json({ error: 'Unauthorized' });
+          return;
+        }
+        res.setHeader('Cache-Control', 'no-store');
         const contacts = await loadContacts();
         const format = String(req.query?.format || 'json').toLowerCase();
         if (format === 'csv') {
@@ -201,6 +152,10 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      if (await rateLimited(req, 'score', 20, 600)) {
+        res.status(429).json({ error: 'Too many requests' });
+        return;
+      }
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
 
       // Soft lead capture from the start screen (email only — no score yet)
@@ -212,8 +167,8 @@ module.exports = async function handler(req, res) {
         }
         await upsertContact({
           email,
-          name: sanitizeName(body.name || 'CEO'),
-          company: String(body.company || 'Studio').slice(0, 32),
+          name: cleanText(body.name, 16, 'CEO'),
+          company: cleanText(body.company, 32, 'Studio'),
           score: 0,
           at: new Date().toISOString(),
         });
@@ -223,15 +178,20 @@ module.exports = async function handler(req, res) {
 
       const netProfit = Number(body.netProfit);
       const totalRevenue = Number(body.totalRevenue) || 0;
-      if (!Number.isFinite(netProfit)) {
-        res.status(400).json({ error: 'netProfit required' });
+      if (
+        !Number.isFinite(netProfit) ||
+        !(totalRevenue >= 0 && totalRevenue <= MAX_MONEY) ||
+        Math.abs(netProfit) > MAX_MONEY ||
+        netProfit > totalRevenue
+      ) {
+        res.status(400).json({ error: 'invalid score' });
         return;
       }
       // Score: net profit weighted with surviving scale (revenue) — encourages growth, not just skimping
       const score = Math.round(netProfit + totalRevenue * 0.15);
       const entry = {
-        name: sanitizeName(body.name),
-        company: String(body.company || 'Studio').slice(0, 32),
+        name: cleanText(body.name, 16, 'CEO'),
+        company: cleanText(body.company, 32, 'Studio'),
         email: sanitizeEmail(body.email),
         netProfit: Math.round(netProfit),
         totalRevenue: Math.round(totalRevenue),
@@ -254,6 +214,7 @@ module.exports = async function handler(req, res) {
 
     res.status(405).json({ error: 'Method not allowed' });
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Server error' });
+    console.error('[leaderboard]', err);
+    res.status(500).json({ error: 'Server error' });
   }
 };

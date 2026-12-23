@@ -1,17 +1,35 @@
 {
   "version": 2,
   "rewrites": [
-    { "source": "/s/:id", "destination": "/api/share?id=:id&view=page" },
-    { "source": "/s/:id/card.png", "destination": "/api/share?id=:id&view=image" },
-    { "source": "/api/(.*)", "destination": "/api/$1" }
+    {
+      "source": "/s/:id",
+      "destination": "/api/share?id=:id&view=page"
+    },
+    {
+      "source": "/s/:id/card.png",
+      "destination": "/api/share?id=:id&view=image"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    }
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
     }
   ]
