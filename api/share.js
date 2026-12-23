@@ -8,39 +8,17 @@
  * Memory fallback for local / single instance.
  */
 
+const { randomBytes } = require('node:crypto');
+const { redisCmd, rateLimited, cleanText } = require('./_lib');
+
 const PREFIX = 'grade-tycoon:share:';
 const TTL_SEC = 60 * 60 * 24 * 14; // 14 days
 const MAX_IMAGE_BYTES = 900_000;
 
+const PNG_MAGIC = Buffer.from('89504e470d0a1a0a', 'hex');
+
 /** @type {Map<string, { png: Buffer, meta: object, at: number }>} */
 const memory = new Map();
-
-function redisCreds() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  return { url, token };
-}
-
-async function redisCmd(command) {
-  const creds = redisCreds();
-  if (!creds) return null;
-  const res = await fetch(`${creds.url}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${creds.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(command),
-  });
-  if (!res.ok) throw new Error(`Redis error ${res.status}`);
-  const data = await res.json();
-  return data.result;
-}
-
-function uid() {
-  return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
-}
 
 function escapeHtml(s) {
   return String(s || '')
@@ -101,8 +79,8 @@ async function loadShare(id) {
 }
 
 const PAGE_TEXT = {
-  en: { net: 'Net profit', play: 'Play Grade Tycoon', grade: 'Open grade.app', share: 'Share this result' },
-  es: { net: 'Utilidad neta', play: 'Jugar a Grade Tycoon', grade: 'Abrir grade.app', share: 'Compartir este resultado' },
+  en: { about: (n) => `Net profit ${n}. Play Grade Tycoon, then run live P&L on grade.app.`, net: 'Net profit', play: 'Play Grade Tycoon', grade: 'Open grade.app', share: 'Share this result' },
+  es: { about: (n) => `Utilidad neta ${n}. Juega a Grade Tycoon y luego lleva tu P&L en vivo en grade.app.`, net: 'Utilidad neta', play: 'Jugar a Grade Tycoon', grade: 'Abrir grade.app', share: 'Compartir este resultado' },
 };
 
 function sharePageHtml(origin, id, meta) {
@@ -110,14 +88,12 @@ function sharePageHtml(origin, id, meta) {
   const text = PAGE_TEXT[lang];
   const company = escapeHtml(meta.company || 'Grade Tycoon');
   const net = escapeHtml(meta.netLabel || '');
-  const title = escapeHtml(meta.title || `${company} — Grade Tycoon P&L`);
-  const desc = escapeHtml(
-    meta.description ||
-      `Net profit ${meta.netLabel || ''}. Play Grade Tycoon, then run the real P&L on grade.app.`
-  );
+  // Built here, not taken from the request: otherwise anyone could host their own text on our domain.
+  const title = `${company} — Grade Tycoon P&amp;L`;
+  const desc = escapeHtml(text.about(meta.netLabel || ''));
   const imageUrl = `${origin}/api/share?id=${encodeURIComponent(id)}&view=image`;
   const pageUrl = `${origin}/s/${encodeURIComponent(id)}`;
-  const playUrl = escapeHtml(meta.playUrl || origin);
+  const playUrl = escapeHtml(origin);
 
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -166,18 +142,15 @@ function sharePageHtml(origin, id, meta) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') {
-    res.statusCode = 204;
-    return res.end();
-  }
-
+  res.setHeader('X-Content-Type-Options', 'nosniff');
   const origin = originFromReq(req);
 
   if (req.method === 'POST') {
     try {
+      if (await rateLimited(req, 'share', 10, 600)) {
+        res.statusCode = 429;
+        return res.json({ error: 'Too many requests' });
+      }
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
       const raw = String(body.imageBase64 || '').replace(/^data:image\/\w+;base64,/, '');
       if (!raw) {
@@ -189,22 +162,24 @@ module.exports = async function handler(req, res) {
         res.statusCode = 400;
         return res.json({ error: 'image too large or empty' });
       }
+      if (!png.subarray(0, 8).equals(PNG_MAGIC)) {
+        res.statusCode = 400;
+        return res.json({ error: 'PNG required' });
+      }
       const meta = {
         lang: body.meta?.lang === 'es' ? 'es' : 'en',
-        company: String(body.meta?.company || 'Company').slice(0, 48),
-        netLabel: String(body.meta?.netLabel || '').slice(0, 24),
-        title: String(body.meta?.title || '').slice(0, 80),
-        description: String(body.meta?.description || '').slice(0, 180),
-        playUrl: String(body.meta?.playUrl || origin).slice(0, 200),
+        company: cleanText(body.meta?.company, 48, 'Company'),
+        netLabel: String(body.meta?.netLabel || '').replace(/[^\d.,$\s\-−]/g, '').slice(0, 24),
       };
-      const id = uid();
+      const id = randomBytes(10).toString('hex');
       await saveShare(id, png, meta);
       const pageUrl = `${origin}/s/${id}`;
       const imageUrl = `${origin}/api/share?id=${id}&view=image`;
       return res.json({ id, pageUrl, imageUrl, expiresInDays: 14 });
     } catch (e) {
       res.statusCode = 500;
-      return res.json({ error: e.message || 'share failed' });
+      console.error('[share]', e);
+      return res.json({ error: 'share failed' });
     }
   }
 

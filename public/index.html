@@ -211,6 +211,9 @@ function initState(companyId){
   };
 }
 
+/** Player text must never become markup. */
+const esc = (s)=>String(s ?? '').replace(/[&<>"']/g, c=>`&#${c.charCodeAt(0)};`);
+
 /* ===================== START SCREEN ===================== */
 const picksEl = document.getElementById('picks');
 let selectedCompany = null;
@@ -804,10 +807,7 @@ async function publishShareCard(){
       meta: {
         company,
         netLabel: money(net),
-        title: `${company} — Grade Tycoon P&L`,
         lang: LANG,
-        description: t('Net profit {net}. Play Grade Tycoon, then run live P&L on grade.app.', { net: money(net) }),
-        playUrl: gameUrl(),
       },
     }),
   });
@@ -1000,8 +1000,8 @@ function renderLeaderboardRows(entries, highlightAt){
   return entries.map((e,i)=>`
     <tr class="${highlightAt && e.at===highlightAt ? 'me':''}">
       <td class="rank">${i+1}</td>
-      <td>${e.name}</td>
-      <td>${e.company}</td>
+      <td>${esc(e.name)}</td>
+      <td>${esc(e.company)}</td>
       <td style="text-align:right;font-variant-numeric:tabular-nums;">${money(e.score)}</td>
     </tr>`).join('');
 }
@@ -1109,7 +1109,7 @@ function endQuarter(){
   showModal(`
     <div class="plHeader">
       <h2>${t('Profit and Loss Statement')}</h2>
-      <div class="plMeta"><span>${state.company.name}</span><span>${t('Quarter')} ${state.quarter} / ${state.maxQuarters}</span></div>
+      <div class="plMeta"><span>${esc(state.company.name)}</span><span>${t('Quarter')} ${state.quarter} / ${state.maxQuarters}</span></div>
     </div>
     ${buildPLTable(state.history, { includeTotal: false })}
     ${bankrupt ? `<p class="plWarn">${t('Budget went negative — the company is bankrupt.')}</p>` : ''}
@@ -1153,7 +1153,7 @@ async function finalReport(bankrupt){
   showModal(`
     <div class="plHeader">
       <h2>${t('Profit and Loss Statement')}</h2>
-      <div class="plMeta"><span>${state.company.name}</span>${titleMeta}</div>
+      <div class="plMeta"><span>${esc(state.company.name)}</span>${titleMeta}</div>
     </div>
     ${buildPLTable(state.history, { includeTotal: true })}
     ${nextGamesHtml()}
