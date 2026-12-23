@@ -164,8 +164,8 @@ body.playing #game {
 #officeSceneWrap { position: relative; flex: 1; min-height: 0; margin: 0 3px; }
 #officeScene { position: absolute; inset: 0; overflow: hidden; background: repeating-linear-gradient(153.43deg, #8fd0f7 0 28px, #89ccf5 28px 56px); box-shadow: var(--frame); }
 #officeCanvas, #spritesLayer { position: absolute; inset: 0; width: 100%; height: 100%; }
-#floorCircles { position: absolute; left: 10px; top: 10px; z-index: 5; display: flex; gap: 10px; }
-.floorCircle { width: 28px; height: 28px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #857894; background: #e6dccd; --ink: #a99db3; box-shadow: var(--frame); }
+#floorCircles { position: absolute; left: 10px; top: 10px; z-index: 1; pointer-events: none; display: flex; gap: 8px; }
+.floorCircle { width: 18px; height: 18px; display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 800; color: #857894; background: #e6dccd; --ink: #a99db3; box-shadow: var(--frame); }
 .floorCircle.unlocked { --ink: #2b2146; color: #2b2146; background: var(--paper); }
 .floorCircle.active { background: var(--yellow); }
 
@@ -175,7 +175,7 @@ body.playing #game {
   content: attr(data-label);
   position: absolute;
   left: 50%;
-  bottom: 100%;
+  top: 100%;
   transform: translateX(-50%);
   padding: 4px 8px;
   font-size: 12px;
@@ -185,10 +185,21 @@ body.playing #game {
   background: var(--paper);
   box-shadow: var(--frame);
 }
-.sprite:hover, .sprite:focus-visible { z-index: 3; }
+.sprite:hover, .sprite:focus-visible { z-index: 4; }
+/* Burnout bubble: tap it to pay the bonus. The tap area is wider than the picture. */
+.heart { position: absolute; left: 50%; width: 36px; height: 34px; margin: -40px 0 0 -18px; background: var(--paper) url('assets/px/ui/heart_yellow.png') center / 26px 24px no-repeat; image-rendering: pixelated; box-shadow: var(--frame); }
+.heart.green { display: none; }
+.heart.red { background-color: #ffd3da; background-image: url('assets/px/ui/heart_red.png'); animation: heartBeat .7s steps(2, jump-none) infinite; }
+.heart.poor { opacity: .5; animation: none; }
+.heart::before { content: ''; position: absolute; inset: -8px -7px -10px; }
+.heart::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 4px; margin-left: -4px; background: var(--ink); }
+/* A touch leaves :hover stuck, and the label would cover the neighbours. */
+@media (hover: none) { .sprite::after { display: none; } }
+@keyframes heartBeat { to { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .heart.red { animation: none; } }
 .moneyFloat {
   position: absolute;
-  z-index: 4;
+  z-index: 5;
   padding: 4px 10px;
   font-size: 15px;
   font-weight: 800;

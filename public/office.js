@@ -159,18 +159,20 @@ const Office = (() => {
     }
   }
 
-  /** People overlap: a tap goes to the most tired person within a finger of it. */
+  /** Bubbles and people overlap: a tap goes to the nearest one in need within a finger of it. */
   function nearestInNeed(ev, layer, fallback) {
     if (!ev.clientX && !ev.clientY) return fallback; // keyboard
     const box = layer.getBoundingClientRect();
+    const x = ev.clientX - box.left;
+    const y = ev.clientY - box.top;
     let best = fallback;
-    let bestScore = people[fallback].need * 100;
+    let bestDist = 40;
     for (const [id, c] of Object.entries(people)) {
-      const dist = Math.hypot(ev.clientX - box.left - c.hit.x, ev.clientY - box.top - c.hit.y);
-      const score = c.need * 100 - dist;
-      if (dist < 40 && c.need > 0 && score > bestScore) {
+      if (!c.need) continue;
+      const dist = Math.min(Math.hypot(x - c.hit.x, y - c.hit.y), Math.hypot(x - c.hit.x, y - c.heartY));
+      if (dist < bestDist) {
         best = id;
-        bestScore = score;
+        bestDist = dist;
       }
     }
     return best;
@@ -252,10 +254,14 @@ const Office = (() => {
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'sprite';
+        // A real element, not canvas pixels: it keeps its size however far the office is zoomed out.
+        const heart = document.createElement('i');
+        heart.className = 'heart';
+        el.appendChild(heart);
         el.onclick = (ev) => onPerson(nearestInNeed(ev, layer, emp.id));
         layer.appendChild(el);
         c = people[emp.id] = {
-          el, seat, ...seat,
+          el, heart, seat, ...seat,
           seatZ: corner(gx, gy - 1).y + 17,
           door: [gx, gy - 1], tile: [gx, gy - 1],
           path: [], goal: 'seat', seated: true, walked: 0, phase: rnd(0, 3600), nextMove: now + rnd(800, 3000),
@@ -276,7 +282,8 @@ const Office = (() => {
         y,
       });
       const work = emp.workId && [...state.leads, ...state.projects].find((w) => w.id === emp.workId);
-      over.push({ x, headY, band, progress: c.seated && work ? work.progress : null });
+      const progress = c.seated && work ? work.progress : null;
+      if (progress != null) over.push({ x, headY, progress });
 
       const label = `${emp.name} · ${t(band === 'green' ? 'OK' : band === 'yellow' ? 'tired, $300 bonus' : 'about to quit, $300 bonus')}`;
       if (c.label !== label) {
@@ -292,7 +299,12 @@ const Office = (() => {
       c.el.style.transform = `translate(${c.hit.x - w / 2}px, ${c.hit.y - h / 2}px)`;
       c.el.style.width = `${w}px`;
       c.el.style.height = `${h}px`;
-      c.el.style.zIndex = c.need;
+      c.el.style.zIndex = c.need && c.need + 1; // 1 is the floor badges
+      const headTop = view.top + (headY - (progress == null ? 0 : 7) + oy) * view.scale;
+      c.heartY = headTop - 22;
+      c.heart.style.top = `${headTop - (c.hit.y - h / 2)}px`;
+      const look = `heart ${band}${state.budget < 300 ? ' poor' : ''}`;
+      if (c.heart.className !== look) c.heart.className = look;
     }
 
     items.sort((a, b) => a.z - b.z);
@@ -310,18 +322,13 @@ const Office = (() => {
     }
     for (const p of over) {
       const x = p.x + ox;
-      let y = p.headY + oy;
-      if (p.progress != null) {
-        y -= 6;
-        g.fillStyle = '#2b2146';
-        g.fillRect(x - 13, y, 26, 6);
-        g.fillStyle = '#fff6df';
-        g.fillRect(x - 12, y + 1, 24, 4);
-        g.fillStyle = '#0351ff';
-        g.fillRect(x - 12, y + 1, Math.round((24 * Math.min(100, p.progress)) / 100), 4);
-      }
-      const heart = p.band !== 'green' && image(`ui/heart_${p.band}`);
-      if (heart) g.drawImage(heart, x - 6, y - 13 - (Math.floor(now / 400) % 2));
+      const y = p.headY + oy - 6;
+      g.fillStyle = '#2b2146';
+      g.fillRect(x - 13, y, 26, 6);
+      g.fillStyle = '#fff6df';
+      g.fillRect(x - 12, y + 1, 24, 4);
+      g.fillStyle = '#0351ff';
+      g.fillRect(x - 12, y + 1, Math.round((24 * Math.min(100, p.progress)) / 100), 4);
     }
 
     // Whole-number upscale first, smooth downscale after: every sprite pixel keeps one size.
