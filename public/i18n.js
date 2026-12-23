@@ -2,8 +2,11 @@
 const TEXTS = {
   es: {
     "Hire a team, close deals, grow the office.": "Contrata un equipo, cierra tratos, haz crecer la oficina.",
-    "4 quarters — then a real Grade-style P&L and the leaderboard.": "4 trimestres, y al final un P&L real al estilo Grade y la tabla de líderes.",
     "Email": "Correo",
+    "Four fast quarters, one place in the top 10.": "Cuatro trimestres rápidos y un lugar entre los 10 mejores.",
+    "PLAY": "JUGAR",
+    "TOP 10": "LOS 10 MEJORES",
+    "Your company": "Tu empresa",
     "Your name": "Tu nombre",
     "Company name": "Nombre de la empresa",
     "(optional)": "(opcional)",
