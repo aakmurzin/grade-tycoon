@@ -140,8 +140,8 @@ const HELP = [
 const MAX_QUARTERS = 4;
 const QUARTER_TIME = 75;
 const GRADE_URL = 'https://grade.app';
-/** The bigger games this one leads to. Switch to trainer.grade.app once that domain is live. */
-const TRAINER_URL = 'https://grade-business-trainer.vercel.app/play';
+/** The bigger games this one leads to. */
+const TRAINER_URL = 'https://trainer.grade-erp.com/play';
 const nextGameLink = (params) =>
   `${TRAINER_URL}?${new URLSearchParams({ ...params, lang: LANG, utm_source: 'grade-tycoon', utm_medium: 'game' })}`;
 /** Tagged, so the site's analytics shows which screen brought the visitor. */
