@@ -660,7 +660,7 @@ function shareText(sharePageUrl){
   const net = netProfitTotal();
   const name = state.company?.name || 'My company';
   const link = sharePageUrl || gameUrl();
-  return t('I ran {name} in Grade Tycoon.\nNet profit: {net}\nFull P&L card: {link}\nPlay → {game}\nReal dashboards → {grade}', { name, net: money(net), link, game: gameUrl(), grade: GRADE_URL });
+  return t('I ran {name} in Grade Tycoon.\nNet profit: {net}\nFull P&L card: {link}\nPlay → {game}\nReal dashboards → {grade}', { name, net: money(net), link, game: gameUrl(), grade: gradeLink('share-text') });
 }
 
 function loadImage(src){
